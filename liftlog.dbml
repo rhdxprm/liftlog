@@ -1,0 +1,60 @@
+// LiftLog: workout tracking app backend (3NF)
+Project liftlog {
+  database_type: 'PostgreSQL'
+  Note: 'Users log workouts made of sets of exercises. Exercises target muscle groups (M:N) and use one equipment type.'
+}
+
+Table users {
+  user_id int [pk]
+  username varchar(50) [not null, unique]
+  email varchar(100) [not null, unique]
+  joined_date date [not null]
+}
+
+Table equipment {
+  equipment_id int [pk]
+  name varchar(50) [not null, unique]
+}
+
+Table muscle_groups {
+  muscle_group_id int [pk]
+  name varchar(50) [not null, unique]
+}
+
+Table exercises {
+  exercise_id int [pk]
+  equipment_id int [not null, ref: > equipment.equipment_id]
+  name varchar(100) [not null, unique]
+}
+
+// Junction table: resolves exercises <-> muscle_groups (M:N)
+Table exercise_muscle_groups {
+  exercise_id int [not null, ref: > exercises.exercise_id]
+  muscle_group_id int [not null, ref: > muscle_groups.muscle_group_id]
+  is_primary boolean [not null]
+
+  indexes {
+    (exercise_id, muscle_group_id) [pk]
+  }
+}
+
+Table workouts {
+  workout_id int [pk]
+  user_id int [not null, ref: > users.user_id]
+  title varchar(100) [not null]
+  workout_date date [not null]
+  duration_minutes int [not null]
+}
+
+// Junction table: resolves workouts <-> exercises (M:N), with set details
+Table workout_sets {
+  workout_id int [not null, ref: > workouts.workout_id]
+  exercise_id int [not null, ref: > exercises.exercise_id]
+  set_number int [not null]
+  reps int [not null]
+  weight_kg decimal(6,2) [not null]
+
+  indexes {
+    (workout_id, exercise_id, set_number) [pk]
+  }
+}
