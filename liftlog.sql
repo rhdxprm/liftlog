@@ -1,7 +1,4 @@
--- LiftLog: DDL, sample data, and analytical queries
--- Tested on SQLite; standard SQL (PostgreSQL/MySQL compatible).
 
--- ============ PHASE 2: DDL ============
 DROP TABLE IF EXISTS workout_sets;
 DROP TABLE IF EXISTS workouts;
 DROP TABLE IF EXISTS exercise_muscle_groups;
@@ -68,7 +65,7 @@ CREATE TABLE workout_sets (
   FOREIGN KEY (exercise_id) REFERENCES exercises (exercise_id)
 );
 
--- ============ PHASE 3: INSERTS ============
+
 INSERT INTO users VALUES
  (1, 'alex_lifts',  'alex@example.com',  '2026-01-05'),
  (2, 'maria_fit',   'maria@example.com', '2026-02-14'),
@@ -126,10 +123,6 @@ INSERT INTO workout_sets VALUES
  (5, 1, 1, 5, 100.00), (5, 1, 2, 5, 100.00), (5, 5, 1, 8, 25.00),
  (6, 2, 1, 6, 70.00), (6, 2, 2, 6, 70.00);
 
--- ============ PHASE 3: ANALYTICAL QUERIES ============
-
--- Query 1: Total training volume (reps x weight) and workout count per user.
--- Insight: who is doing the most work, ranked for a leaderboard.
 SELECT u.username,
        COUNT(DISTINCT w.workout_id)       AS workouts_logged,
        SUM(ws.reps * ws.weight_kg)        AS total_volume_kg
@@ -139,8 +132,7 @@ JOIN workout_sets ws ON ws.workout_id = w.workout_id
 GROUP BY u.user_id, u.username
 ORDER BY total_volume_kg DESC;
 
--- Query 2: Most-trained muscle groups (primary targets) by total sets.
--- Insight: which muscles the community trains most (guides content/recommendations).
+
 SELECT mg.name                AS muscle_group,
        COUNT(*)               AS total_sets,
        COUNT(DISTINCT ex.exercise_id) AS exercises_used
@@ -152,8 +144,6 @@ JOIN muscle_groups mg          ON mg.muscle_group_id = emg.muscle_group_id
 GROUP BY mg.muscle_group_id, mg.name
 ORDER BY total_sets DESC;
 
--- Query 3: Each user's personal record (heaviest set) per exercise, using a subquery.
--- Insight: powers the "Personal Records" screen in the app.
 SELECT u.username, ex.name AS exercise, pr.max_weight_kg
 FROM (
     SELECT w.user_id, ws.exercise_id, MAX(ws.weight_kg) AS max_weight_kg
