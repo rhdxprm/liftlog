@@ -1,4 +1,4 @@
-// LiftLog: workout tracking app backend (3NF)
+
 Project liftlog {
   database_type: 'PostgreSQL'
   Note: 'Users log workouts made of sets of exercises. Exercises target muscle groups (M:N) and use one equipment type.'
@@ -27,7 +27,6 @@ Table exercises {
   name varchar(100) [not null, unique]
 }
 
-// Junction table: resolves exercises <-> muscle_groups (M:N)
 Table exercise_muscle_groups {
   exercise_id int [not null, ref: > exercises.exercise_id]
   muscle_group_id int [not null, ref: > muscle_groups.muscle_group_id]
@@ -46,7 +45,6 @@ Table workouts {
   duration_minutes int [not null]
 }
 
-// Junction table: resolves workouts <-> exercises (M:N), with set details
 Table workout_sets {
   workout_id int [not null, ref: > workouts.workout_id]
   exercise_id int [not null, ref: > exercises.exercise_id]
